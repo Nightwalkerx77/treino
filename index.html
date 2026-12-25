@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Treino ABC</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#131820; --mut:#586373; --line:#dde2ea;
+  --acc:#1f5fbf; --acc-ink:#ffffff; --ok:#1b7f4b; --danger:#b42318; --set:#eef2f8; --warn-bg:#fff4d6; --warn-ink:#7a4b00;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0e1218; --card:#171c24; --ink:#e8ecf2; --mut:#98a4b5; --line:#2a323d;
+    --acc:#5b9bff; --acc-ink:#0a1322; --ok:#4cc38a; --danger:#ff8a80; --set:#1f2630; --warn-bg:#3a2d0b; --warn-ink:#ffd37a;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  padding-bottom:calc(150px + env(safe-area-inset-bottom));
+}
+header{
+  position:sticky; top:0; z-index:5; background:var(--bg);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px; border-bottom:1px solid var(--line);
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+}
+header h1{font-size:18px; margin:0}
+#data{color:var(--mut); font-size:14px; text-transform:capitalize}
+main{max-width:640px; margin:0 auto; padding:12px 16px}
+h2{font-size:20px; margin:8px 0 4px}
+h3{font-size:16px; margin:0}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.seg{display:flex; gap:8px; margin:6px 0 12px}
+.seg-b{flex:1; min-height:44px; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; font:inherit; font-weight:700; cursor:pointer}
+.seg-b.on{background:var(--acc); color:var(--acc-ink); border-color:var(--acc)}
+.bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:0 0 12px}
+.bar label{font-size:14px; color:var(--mut)}
+select{min-height:44px; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:12px; margin:0 0 12px}
+.grupo{border:2px solid var(--acc); border-radius:calc(var(--r) + 4px); padding:8px; margin:0 0 12px}
+.grupo .card{margin-bottom:8px}
+.grupo .card:last-child{margin-bottom:0}
+.grupo-t{font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--acc); margin:0 4px 6px}
+.meta{color:var(--mut); font-size:14px; margin:2px 0 0}
+.obs{font-size:13px; color:var(--mut); margin:6px 0 0}
+.sug{font-size:13px; margin:6px 0 8px; padding:6px 8px; background:var(--set); border-radius:8px}
+.row{display:grid; grid-template-columns:40px 1fr 1fr 56px; gap:8px; align-items:center; margin:6px 0}
+.row.nokg{grid-template-columns:40px 1fr 56px}
+.row.head{font-size:12px; color:var(--mut); margin:8px 0 0}
+.row.head span{text-align:center}
+.n{text-align:center; color:var(--mut); font-weight:700}
+.in{width:100%; min-height:44px; padding:0 8px; text-align:center; font:inherit; font-size:17px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink)}
+.in:focus,.ck:focus-visible,.btn:focus-visible,.seg-b:focus-visible,select:focus-visible,summary:focus-visible,#nav button:focus-visible{outline:3px solid var(--acc); outline-offset:2px}
+.ck{min-height:44px; border:1px solid var(--line); background:var(--card); color:var(--mut); border-radius:10px; font-size:20px; cursor:pointer}
+.ck.on{background:var(--ok); color:#fff; border-color:var(--ok)}
+.btn{min-height:46px; padding:0 16px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font:inherit; font-weight:600; cursor:pointer}
+.btn.primary{background:var(--acc); color:var(--acc-ink); border-color:var(--acc)}
+.btn.danger{color:var(--danger)}
+.btn.sm{min-height:38px; padding:0 12px; font-size:14px}
+.btn.block{width:100%; margin:0 0 10px}
+.actions{margin:16px 0}
+ul.plain{margin:6px 0 0; padding-left:18px}
+ul.plain li{margin:3px 0}
+details.card summary{cursor:pointer; font-weight:600; min-height:32px}
+table{width:100%; border-collapse:collapse; font-size:14px}
+th,td{text-align:left; padding:8px 6px; border-bottom:1px solid var(--line)}
+th{color:var(--mut); font-weight:600}
+.aviso{background:var(--warn-bg); color:var(--warn-ink); border-radius:10px; padding:10px 12px; margin:0 0 12px; font-size:14px}
+#timer{
+  position:fixed; left:0; right:0; bottom:calc(64px + env(safe-area-inset-bottom)); z-index:8;
+  margin:0 auto; max-width:640px; padding:0 16px;
+}
+#timer .box{display:flex; align-items:center; gap:10px; background:var(--ink); color:var(--bg); border-radius:14px; padding:10px 12px; box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#timer .t{font-size:26px; font-weight:800; font-variant-numeric:tabular-nums; flex:1}
+#timer button{min-height:44px; padding:0 14px; border-radius:10px; border:0; font:inherit; font-weight:700; cursor:pointer; background:var(--bg); color:var(--ink)}
+#nav{position:fixed; left:0; right:0; bottom:0; z-index:9; display:flex; background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1; min-height:64px; border:0; background:transparent; color:var(--mut); font:inherit; font-size:13px; font-weight:600; cursor:pointer}
+#nav button.on{color:var(--acc)}
+#toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(140px + env(safe-area-inset-bottom)); background:var(--ink); color:var(--bg); padding:10px 14px; border-radius:10px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; z-index:20; max-width:90vw; text-align:center}
+#toast.show{opacity:1}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion: reduce){ #toast{transition:none} }
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#1f5fbf">
+</head>
+<body>
+<header><h1>Treino ABC</h1><div id="data"></div></header>
+<main id="app"></main>
+<div id="timer" hidden><div class="box"><span aria-hidden="true">⏱</span><span class="t" id="tempo" role="timer" aria-live="off">0:00</span><button type="button" id="t-mais">+15 s</button><button type="button" id="t-pular">Pular</button></div></div>
+<nav id="nav" aria-label="Seções">
+  <button type="button" data-aba="treino">Treino</button>
+  <button type="button" data-aba="historico">Histórico</button>
+  <button type="button" data-aba="dados">Dados</button>
+</nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="plano-padrao">{"app": "treino-abc", "versao": 3.2, "nome": "Plano integrado", "objetivo": "Equilibrar hipertrofia, força, condicionamento, queima de gordura, desempenho funcional e melhora da corrida, mantendo três corridas por semana.", "semana": [{"dia": "Segunda", "sessao": "Treino A – força geral"}, {"dia": "Terça", "sessao": "Treino B – hipertrofia de superiores"}, {"dia": "Quarta", "sessao": "Corrida de qualidade (Runna)"}, {"dia": "Quinta", "sessao": "Treino C – pernas e estabilidade"}, {"dia": "Sexta", "sessao": "Corrida regenerativa leve (Runna)"}, {"dia": "Sábado", "sessao": "Descanso"}, {"dia": "Domingo", "sessao": "Longão predominantemente leve (Runna)"}], "notas": ["Readaptação (4 semanas): semanas 1–2 com 2 séries por exercício (panturrilhas 3) e 3 repetições em reserva, sem subir a carga depois de encontrá-la; semanas 3–4 com 3 séries no agachamento, supino reto, barras fixas e leg press (panturrilhas também 3) e 2 nos demais, com 2 repetições em reserva; da semana 5 em diante, plano completo.", "Primeira semana: faça a corrida de quarta leve, sem tiros. A dor do primeiro agachamento costuma ter pico entre 24 e 72 horas. Na semana seguinte, volte à qualidade se as pernas estiverem boas.", "Achar a carga: se sobrarem 4 ou mais repetições, suba cerca de 10% na série seguinte; se sobrar 1 ou menos, reduza.", "RIR = repetições em reserva: RIR 2 significa parar quando ainda caberiam 2 repetições com boa técnica. Não é preciso chegar à falha para ter hipertrofia.", "Progressão dupla: aumente as repetições até o topo da faixa em todas as séries, com técnica e RIR adequados; só então aumente a carga e recomece. O app apenas sugere; a decisão é sua.", "Evite falha sistemática em agachamento, terra romeno e Bulgarian split squat.", "Quinta vem depois da corrida de qualidade: use 2–3 repetições em reserva e, se a corrida de quarta foi muito exigente, reduza 1 série do leg press ou do Bulgarian.", "Se a corrida de qualidade for prejudicada de forma recorrente, a primeira medida é reduzir o volume de pernas da quinta, não abandonar a musculação.", "Corridas: seguir o Runna. Qualidade na quarta, regenerativa realmente leve na sexta e longão leve no domingo, que antecede o agachamento de segunda.", "Retorno após pausa: nas duas primeiras semanas, 2 séries por exercício (panturrilhas 3, abdominais 2), com 3 repetições em reserva.", "Deload: a cada 6 a 8 semanas, ou antes se houver fadiga persistente ou queda de desempenho, reduza 40–50% das séries e mantenha as corridas leves.", "Monitore em conjunto: VO2 máx. estimado, ritmo em determinadas zonas de frequência cardíaca, FC nas corridas leves, esforço percebido, cargas e repetições, sono e disposição.", "Bi-set: faça os dois exercícios seguidos e descanse só ao fim do par."], "treinos": [{"id": "A", "nome": "Treino A – Segunda (Força geral)", "diaSemana": 1, "exercicios": [{"id": "agachamento", "idsAnteriores": ["A1"], "nome": "Agachamento livre", "series": 3, "seriesRetorno": 2, "reps": "5–6", "repsMin": 5, "repsMax": 6, "rir": "2", "medida": "reps", "porLado": false, "descanso": "2–3 min", "descansoSeg": 150, "biset": null, "incrementoKg": 5, "semCarga": false, "obs": "Carga = total, contando a barra. Evite a falha.", "principal": true, "obsReadap": "Readaptação: priorize técnica e amplitude, sem chegar perto da falha.", "cargaInicial": 30}, {"id": "supino-reto", "idsAnteriores": ["A2"], "nome": "Supino reto", "series": 3, "seriesRetorno": 2, "reps": "5–8", "repsMin": 5, "repsMax": 8, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "2–3 min", "descansoSeg": 150, "biset": null, "incrementoKg": 2.5, "semCarga": false, "obs": "Carga = total, contando a barra.", "principal": true, "obsReadap": "Readaptação: priorize técnica e amplitude, sem chegar perto da falha.", "cargaInicial": 30}, {"id": "barra-pronada", "idsAnteriores": ["A3"], "nome": "Barra fixa pronada", "series": 3, "seriesRetorno": 2, "reps": "5–8", "repsMin": 5, "repsMax": 8, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "2–3 min", "descansoSeg": 150, "biset": null, "incrementoKg": 2.5, "semCarga": false, "obs": "Carga = peso adicional (0 = só o corpo). Se não fizer 5 repetições, use elástico ou máquina assistida.", "principal": true, "obsReadap": "Readaptação: use elástico ou máquina assistida se precisar e aumente a carga devagar; os tendões do cotovelo e do ombro se adaptam mais lentamente que o músculo.", "cargaInicial": 0}, {"id": "terra-romeno", "idsAnteriores": ["B4"], "nome": "Terra romeno", "series": 2, "seriesRetorno": 2, "reps": "8–10", "repsMin": 8, "repsMax": 10, "rir": "2–3", "medida": "reps", "porLado": false, "descanso": "2 min", "descansoSeg": 120, "biset": null, "incrementoKg": 5, "semCarga": false, "obs": "Carga = total, contando a barra. Coluna neutra; evite a falha.", "principal": false, "obsReadap": "Readaptação: priorize técnica e amplitude, sem chegar perto da falha.", "cargaInicial": 30}, {"id": "desenvolvimento", "idsAnteriores": ["A4"], "nome": "Desenvolvimento com halteres", "series": 2, "seriesRetorno": 2, "reps": "8–10", "repsMin": 8, "repsMax": 10, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "90 s", "descansoSeg": 90, "biset": null, "incrementoKg": 2, "semCarga": false, "obs": "Carga = peso de cada halter.", "principal": false, "obsReadap": "", "cargaInicial": 8}, {"id": "flexora-a", "idsAnteriores": ["A5"], "nome": "Cadeira flexora", "series": 2, "seriesRetorno": 2, "reps": "10–12", "repsMin": 10, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "90 s", "descansoSeg": 90, "biset": null, "incrementoKg": 5, "semCarga": false, "obs": "", "principal": false, "obsReadap": "", "cargaInicial": 20}, {"id": "panturrilha-em-pe", "idsAnteriores": ["A8"], "nome": "Panturrilha em pé", "series": 3, "seriesRetorno": 3, "reps": "10–15", "repsMin": 10, "repsMax": 15, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "sem pausa", "descansoSeg": 0, "biset": "A-7", "incrementoKg": 5, "semCarga": false, "obs": "Bi-set com o ab wheel.", "principal": false, "obsReadap": "", "cargaInicial": 40}, {"id": "ab-wheel", "idsAnteriores": ["A10"], "nome": "Ab wheel", "series": 3, "seriesRetorno": 2, "reps": "8–12", "repsMin": 8, "repsMax": 12, "rir": "", "medida": "reps", "porLado": false, "descanso": "60–90 s", "descansoSeg": 75, "biset": "A-7", "incrementoKg": null, "semCarga": true, "obs": "Descanse ao fim do par.", "principal": false, "obsReadap": "", "cargaInicial": null}]}, {"id": "B", "nome": "Treino B – Terça (Hipertrofia de superiores)", "diaSemana": 2, "exercicios": [{"id": "supino-inclinado", "idsAnteriores": ["B1"], "nome": "Supino inclinado com halteres", "series": 3, "seriesRetorno": 2, "reps": "8–12", "repsMin": 8, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "2 min", "descansoSeg": 120, "biset": null, "incrementoKg": 2, "semCarga": false, "obs": "Carga = peso de cada halter.", "principal": false, "obsReadap": "", "cargaInicial": 14}, {"id": "remada-sentada", "idsAnteriores": ["B2"], "nome": "Remada sentada (pegada neutra)", "series": 3, "seriesRetorno": 2, "reps": "8–12", "repsMin": 8, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "2 min", "descansoSeg": 120, "biset": null, "incrementoKg": 2.5, "semCarga": false, "obs": "", "principal": false, "obsReadap": "", "cargaInicial": 35}, {"id": "barra-neutra", "idsAnteriores": ["C2"], "nome": "Barra fixa neutra/supinada", "series": 3, "seriesRetorno": 2, "reps": "8–12", "repsMin": 8, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "2 min", "descansoSeg": 120, "biset": null, "incrementoKg": 2.5, "semCarga": false, "obs": "Carga = peso adicional (0 = só o corpo).", "principal": true, "obsReadap": "Readaptação: use elástico ou máquina assistida se precisar e aumente a carga devagar; os tendões do cotovelo e do ombro se adaptam mais lentamente que o músculo.", "cargaInicial": 0}, {"id": "elevacao-lateral", "idsAnteriores": ["B7"], "nome": "Elevação lateral", "series": 3, "seriesRetorno": 2, "reps": "15–20", "repsMin": 15, "repsMax": 20, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "60–90 s", "descansoSeg": 75, "biset": null, "incrementoKg": 1, "semCarga": false, "obs": "Carga = peso de cada halter.", "principal": false, "obsReadap": "", "cargaInicial": 4}, {"id": "rosca-inclinada", "idsAnteriores": ["A6"], "nome": "Rosca inclinada", "series": 2, "seriesRetorno": 2, "reps": "10–12", "repsMin": 10, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "sem pausa", "descansoSeg": 0, "biset": "B-6", "incrementoKg": 1, "semCarga": false, "obs": "Bi-set com o tríceps overhead. Carga = peso de cada halter.", "principal": false, "obsReadap": "Readaptação: aumente a carga devagar; os tendões do cotovelo se adaptam mais lentamente que o músculo.", "cargaInicial": 6}, {"id": "triceps-overhead", "idsAnteriores": ["B9"], "nome": "Tríceps overhead no cabo", "series": 2, "seriesRetorno": 2, "reps": "10–12", "repsMin": 10, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "60–90 s", "descansoSeg": 75, "biset": "B-6", "incrementoKg": 2.5, "semCarga": false, "obs": "Descanse ao fim do par.", "principal": false, "obsReadap": "Readaptação: aumente a carga devagar; os tendões do cotovelo se adaptam mais lentamente que o músculo.", "cargaInicial": 10}, {"id": "face-pull", "idsAnteriores": ["C6"], "nome": "Face pull", "series": 2, "seriesRetorno": 2, "reps": "12–15", "repsMin": 12, "repsMax": 15, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "sem pausa", "descansoSeg": 0, "biset": "B-8", "incrementoKg": 2.5, "semCarga": false, "obs": "Bi-set com a rosca martelo.", "principal": false, "obsReadap": "", "cargaInicial": 10}, {"id": "rosca-martelo", "idsAnteriores": ["B8"], "nome": "Rosca martelo", "series": 2, "seriesRetorno": 2, "reps": "10–12", "repsMin": 10, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "60–90 s", "descansoSeg": 75, "biset": "B-8", "incrementoKg": 1, "semCarga": false, "obs": "Descanse ao fim do par. Carga = peso de cada halter.", "principal": false, "obsReadap": "Readaptação: aumente a carga devagar; os tendões do cotovelo se adaptam mais lentamente que o músculo.", "cargaInicial": 8}, {"id": "farmers-walk", "idsAnteriores": ["C12"], "nome": "Farmer's walk (finalizador)", "series": 3, "seriesRetorno": 2, "reps": "30–40", "repsMin": 30, "repsMax": 40, "rir": "", "medida": "metros", "porLado": false, "descanso": "90 s", "descansoSeg": 90, "biset": null, "incrementoKg": null, "semCarga": false, "obs": "Carga = peso de cada halter, pesado o bastante para a pegada ficar perto do limite.", "principal": false, "obsReadap": "", "cargaInicial": 18}]}, {"id": "C", "nome": "Treino C – Quinta (Pernas e estabilidade)", "diaSemana": 4, "exercicios": [{"id": "kettlebell-swing", "idsAnteriores": ["C1"], "nome": "Kettlebell swing (explosivo)", "series": 2, "seriesRetorno": 2, "reps": "12–15", "repsMin": 12, "repsMax": 15, "rir": "3 ou mais", "medida": "reps", "porLado": false, "descanso": "90 s", "descansoSeg": 90, "biset": null, "incrementoKg": 4, "semCarga": false, "obs": "Trabalhe a velocidade, longe da falha: vem depois da corrida de qualidade. O quadril empurra; os braços só guiam.", "principal": false, "obsReadap": "", "cargaInicial": 12}, {"id": "leg-press", "idsAnteriores": ["B3"], "nome": "Leg press", "series": 3, "seriesRetorno": 2, "reps": "10–12", "repsMin": 10, "repsMax": 12, "rir": "2–3", "medida": "reps", "porLado": false, "descanso": "2 min", "descansoSeg": 120, "biset": null, "incrementoKg": 5, "semCarga": false, "obs": "Carga = anilhas, sem contar o carrinho. Se a corrida de quarta foi muito exigente, faça 2 séries.", "principal": true, "obsReadap": "Readaptação: priorize técnica e amplitude, sem chegar perto da falha.", "cargaInicial": 60}, {"id": "bulgaro", "idsAnteriores": ["B5"], "nome": "Bulgarian split squat", "series": 2, "seriesRetorno": 2, "reps": "8–10", "repsMin": 8, "repsMax": 10, "rir": "2–3", "medida": "reps", "porLado": true, "descanso": "90 s", "descansoSeg": 90, "biset": null, "incrementoKg": 2, "semCarga": false, "obs": "Evite a falha. Anote as repetições da perna mais fraca. Carga = peso de cada halter.", "principal": false, "obsReadap": "Readaptação: só o peso do corpo nas semanas 1–2; depois, comece com 4 kg em cada halter.", "cargaInicial": 0}, {"id": "hip-thrust", "idsAnteriores": ["C3"], "nome": "Hip thrust", "series": 2, "seriesRetorno": 2, "reps": "8–12", "repsMin": 8, "repsMax": 12, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "2 min", "descansoSeg": 120, "biset": null, "incrementoKg": 5, "semCarga": false, "obs": "Carga = total, contando a barra.", "principal": false, "obsReadap": "Readaptação: priorize técnica e amplitude, sem chegar perto da falha.", "cargaInicial": 40}, {"id": "flexao-pes-elevados", "idsAnteriores": ["C4"], "nome": "Flexão com pés elevados", "series": 3, "seriesRetorno": 2, "reps": "8–15", "repsMin": 8, "repsMax": 15, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "90 s", "descansoSeg": 90, "biset": null, "incrementoKg": null, "semCarga": true, "obs": "Se não fizer 8 repetições, use flexão no chão. Crossover é alternativa se o ombro incomodar.", "principal": false, "obsReadap": "", "cargaInicial": null}, {"id": "flexora-c", "idsAnteriores": ["C5"], "nome": "Cadeira flexora", "series": 3, "seriesRetorno": 2, "reps": "12–15", "repsMin": 12, "repsMax": 15, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "90 s", "descansoSeg": 90, "biset": null, "incrementoKg": 5, "semCarga": false, "obs": "", "principal": false, "obsReadap": "", "cargaInicial": 15}, {"id": "abducao", "idsAnteriores": ["B6"], "nome": "Abdução de quadril (máquina ou elástico)", "series": 2, "seriesRetorno": 2, "reps": "15–20", "repsMin": 15, "repsMax": 20, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "60 s", "descansoSeg": 60, "biset": null, "incrementoKg": 2.5, "semCarga": false, "obs": "Reforça o glúteo médio para a corrida.", "principal": false, "obsReadap": "", "cargaInicial": 25}, {"id": "panturrilha-sentada", "idsAnteriores": ["C9"], "nome": "Panturrilha sentada", "series": 3, "seriesRetorno": 3, "reps": "15–20", "repsMin": 15, "repsMax": 20, "rir": "1–2", "medida": "reps", "porLado": false, "descanso": "60 s", "descansoSeg": 60, "biset": null, "incrementoKg": 5, "semCarga": false, "obs": "Carga = anilhas.", "principal": false, "obsReadap": "", "cargaInicial": 20}, {"id": "pallof", "idsAnteriores": ["C11"], "nome": "Pallof press", "series": 2, "seriesRetorno": 2, "reps": "12", "repsMin": 12, "repsMax": 12, "rir": "", "medida": "reps", "porLado": true, "descanso": "sem pausa", "descansoSeg": 0, "biset": "C-8", "incrementoKg": 2.5, "semCarga": false, "obs": "Bi-set com a prancha. Carga = peso no cabo.", "principal": false, "obsReadap": "", "cargaInicial": 5}, {"id": "prancha", "idsAnteriores": ["A9"], "nome": "Prancha", "series": 2, "seriesRetorno": 2, "reps": "40–60", "repsMin": 40, "repsMax": 60, "rir": "", "medida": "segundos", "porLado": false, "descanso": "60 s", "descansoSeg": 60, "biset": "C-8", "incrementoKg": null, "semCarga": true, "obs": "Descanse ao fim do par.", "principal": false, "obsReadap": "", "cargaInicial": null}]}]}</script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- utilidades ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const h = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, '');
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) n.append(kid);
+  return n;
+};
+const pad = n => String(n).padStart(2, '0');
+const isoHoje = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const brData = iso => String(iso).split('-').reverse().join('/');
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const arred = n => Math.round(n * 100) / 100;
+const txtNum = n => String(n).replace('.', ',');
+const fmtKg = n => n === 0 ? 'peso corporal' : `${txtNum(n)} kg`;
+const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const MODOS = { normal: 'Normal', readap: 'Readaptação (4 semanas)', retorno: 'Retorno após pausa', deload: 'Deload' };
+
+/* ---------- armazenamento ---------- */
+const K = { plano: 'treino.plano', hist: 'treino.historico', rasc: 'treino.rascunho' };
+let storageOk = true;
+const mem = {};
+const store = {
+  get(k, d) {
+    try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }
+    catch (e) { storageOk = false; return k in mem ? mem[k] : d; }
+  },
+  set(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch (e) { storageOk = false; mem[k] = v; }
+  },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { storageOk = false; } delete mem[k]; }
+};
+
+/* ---------- plano ---------- */
+function planoValido(p) {
+  return !!(p && Array.isArray(p.treinos) && p.treinos.length && p.treinos.every(t =>
+    t && t.id && t.nome && Array.isArray(t.exercicios) && t.exercicios.length && t.exercicios.every(e =>
+      e && e.id && e.nome && Number.isInteger(e.series) && e.series > 0)));
+}
+function normalizar(p) {
+  const c = JSON.parse(JSON.stringify(p));
+  for (const t of c.treinos) for (const e of t.exercicios) {
+    e.reps = String(e.reps ?? '');
+    const m = e.reps.match(/(\d+)\D+(\d+)/) || e.reps.match(/(\d+)/);
+    e.repsMin = Number.isFinite(e.repsMin) ? e.repsMin : (m ? +m[1] : 1);
+    e.repsMax = Number.isFinite(e.repsMax) ? e.repsMax : (m ? +(m[2] || m[1]) : e.repsMin);
+    e.medida = e.medida || 'reps';
+    e.porLado = !!e.porLado;
+    e.descanso = e.descanso || '';
+    e.descansoSeg = Number.isFinite(e.descansoSeg) ? e.descansoSeg : 0;
+    e.biset = e.biset || null;
+    e.incrementoKg = Number.isFinite(e.incrementoKg) ? e.incrementoKg : null;
+    e.semCarga = !!e.semCarga;
+    e.obs = e.obs || '';
+    e.rir = e.rir || '';
+    e.idsAnteriores = Array.isArray(e.idsAnteriores) ? e.idsAnteriores : [];
+    e.principal = !!e.principal;
+    e.cargaInicial = Number.isFinite(e.cargaInicial) ? e.cargaInicial : null;
+    e.obsReadap = e.obsReadap || '';
+  }
+  c.notas = Array.isArray(c.notas) ? c.notas : [];
+  c.semana = Array.isArray(c.semana) ? c.semana : [];
+  c.versao = Number.isFinite(c.versao) ? c.versao : 1;
+  c.nome = c.nome || 'Plano';
+  return c;
+}
+const planoPadrao = normalizar(JSON.parse($('#plano-padrao').textContent));
+const planoSalvo = store.get(K.plano, null);
+
+const S = {
+  plano: planoValido(planoSalvo) ? normalizar(planoSalvo) : planoPadrao,
+  hist: store.get(K.hist, []),
+  rasc: store.get(K.rasc, null),
+  aba: 'treino',
+  treino: null
+};
+if (!Array.isArray(S.hist)) S.hist = [];
+if (!S.rasc || typeof S.rasc !== 'object' || typeof S.rasc.ex !== 'object') S.rasc = { ex: {}, modo: S.hist.length ? 'normal' : 'readap' };
+if (!MODOS[S.rasc.modo]) S.rasc.modo = 'normal';
+// atualização do app sem treino salvo: começa limpo, na readaptação
+if (store.get('treino.versaoApp', 0) !== planoPadrao.versao) {
+  if (!S.hist.length) { S.rasc = { ex: {}, modo: 'readap' }; store.set(K.rasc, S.rasc); }
+  store.set('treino.versaoApp', planoPadrao.versao);
+}
+
+const salvarRasc = () => store.set(K.rasc, S.rasc);
+const findEx = id => {
+  for (const t of S.plano.treinos) for (const e of t.exercicios) if (e.id === id) return e;
+  for (const t of S.plano.treinos) for (const e of t.exercicios) if (e.idsAnteriores.includes(id)) return e;
+  return null;
+};
+const idsDe = ex => [ex.id, ...ex.idsAnteriores];
+
+function treinoSugerido() {
+  const dow = new Date().getDay();
+  const t = S.plano.treinos.find(x => x.diaSemana === dow);
+  if (t) return t.id;
+  const ids = S.plano.treinos.map(x => x.id);
+  const ult = S.hist[S.hist.length - 1];
+  if (ult) { const i = ids.indexOf(ult.treino); if (i >= 0) return ids[(i + 1) % ids.length]; }
+  return ids[0];
+}
+S.treino = treinoSugerido();
+
+/* ---------- lógica do treino ---------- */
+function semanaReadap() {
+  const ini = S.rasc.readapInicio;
+  if (!ini) return 1;
+  const [y, m, d] = String(ini).split('-').map(Number);
+  if (!y || !m || !d) return 1;
+  const n = new Date();
+  const dias = Math.round((Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(y, m - 1, d)) / 86400000);
+  return Math.max(1, Math.floor(dias / 7) + 1);
+}
+function rirDe(ex) {
+  if (!ex.rir) return '';
+  const modo = S.rasc.modo;
+  if (modo === 'retorno') return '3';
+  if (modo === 'readap') {
+    const w = semanaReadap();
+    if (w <= 2) return '3';
+    if (w <= 4 && ex.rir === '1–2') return '2';
+  }
+  return ex.rir;
+}
+function nSeries(ex) {
+  const modo = S.rasc.modo;
+  if (modo === 'readap') {
+    const w = semanaReadap();
+    const ret = Math.min(ex.series, Number.isInteger(ex.seriesRetorno) ? ex.seriesRetorno : 2);
+    if (w <= 2) return ret;
+    if (w <= 4) return ex.principal ? ex.series : Math.min(ex.series, Math.max(2, ret));
+    return ex.series;
+  }
+  if (modo === 'retorno') return Math.min(ex.series, Number.isInteger(ex.seriesRetorno) ? ex.seriesRetorno : 2);
+  if (modo === 'deload') return Math.max(1, Math.ceil(ex.series / 2));
+  return ex.series;
+}
+function ultima(exId) {
+  const ex = findEx(exId);
+  const ids = ex ? idsDe(ex) : [exId];
+  for (let i = S.hist.length - 1; i >= 0; i--) {
+    const e = (S.hist[i].exercicios || []).find(x => ids.includes(x.id));
+    if (e) { const ok = (e.series || []).filter(s => s.feito); if (ok.length) return { data: S.hist[i].data, series: ok }; }
+  }
+  return null;
+}
+function resumir(series, ex) {
+  const un = ex.medida === 'segundos' ? ' s' : ex.medida === 'metros' ? ' m' : '';
+  const val = s => (s.reps == null ? '–' : s.reps);
+  if (ex.semCarga) return series.map(s => val(s) + un).join(' / ');
+  const grupos = [];
+  for (const s of series) {
+    const g = grupos[grupos.length - 1];
+    if (g && g.c === s.carga) g.r.push(val(s)); else grupos.push({ c: s.carga, r: [val(s)] });
+  }
+  return grupos.map(g => (g.c == null ? '' : fmtKg(g.c) + ': ') + g.r.join('/') + un).join(' · ');
+}
+function sugestao(ex) {
+  const u = ultima(ex.id);
+  if (!u) {
+    if (ex.semCarga || ex.cargaInicial == null) return { carga: null, texto: 'Primeira vez: pare longe da falha e anote o resultado.' };
+    const c = ex.cargaInicial;
+    const ajuste = ex.medida !== 'reps' ? 'Ajuste para terminar a distância com boa postura.'
+      : c === 0 ? 'Se não chegar ao mínimo de repetições, use apoio ou assistência.'
+      : 'Se sobrarem 4 ou mais repetições, suba cerca de 10%; se sobrar 1 ou menos, reduza.';
+    return { carga: c, texto: `Carga inicial sugerida: ${fmtKg(c)}. ${ajuste}` };
+  }
+  const resumo = `Última vez (${brData(u.data).slice(0, 5)}): ${resumir(u.series, ex)}`;
+  const cargas = u.series.map(s => s.carga).filter(c => c != null);
+  const ref = cargas.length ? Math.max(...cargas) : null;
+  if (ex.semCarga || ref == null) return { carga: null, texto: resumo };
+  if (ex.incrementoKg == null || ex.medida !== 'reps') return { carga: ref, texto: resumo };
+  const segurar = S.rasc.modo === 'readap' && semanaReadap() <= 2;
+  const topo = !segurar && u.series.length >= (S.rasc.modo === 'readap' ? nSeries(ex) : ex.series) && u.series.every(s => (s.reps || 0) >= ex.repsMax);
+  if (segurar) return { carga: ref, texto: `${resumo} · Mantenha a carga até o fim da semana 2` };
+  if (topo) {
+    const n = arred(ref + ex.incrementoKg);
+    return { carga: n, texto: `${resumo} · Sugestão: ${ref === 0 ? '+' + txtNum(n) + ' kg' : fmtKg(n)}` };
+  }
+  return { carga: ref, texto: `${resumo} · Mantenha a carga e busque ${ex.repsMax} reps em todas as séries` };
+}
+function getSets(ex) {
+  const n = nSeries(ex);
+  let arr = S.rasc.ex[ex.id];
+  if (!Array.isArray(arr)) arr = S.rasc.ex[ex.id] = [];
+  const sug = sugestao(ex);
+  const c0 = (!ex.semCarga && sug.carga != null) ? txtNum(sug.carga) : '';
+  for (const s of arr) if (!s.f && !s.r && !s.c) s.c = c0;
+  if (arr.length < n) {
+    while (arr.length < n) arr.push({ c: c0, r: '', f: false });
+  }
+  return arr.slice(0, n);
+}
+
+/* ---------- cronômetro de descanso ---------- */
+const T = { end: 0, id: null };
+let ac = null;
+const mmss = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+function bip() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.resume) ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination);
+    o.frequency.value = 880; g.gain.value = 0.15;
+    o.start(); o.stop(ac.currentTime + 0.25);
+  } catch (e) { /* sem áudio */ }
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) { /* sem vibração */ }
+}
+function pararTimer() { clearInterval(T.id); T.id = null; $('#timer').hidden = true; }
+function tick() {
+  const resta = Math.ceil((T.end - Date.now()) / 1000);
+  if (resta <= 0) { pararTimer(); bip(); toast('Descanso concluído.'); return; }
+  $('#tempo').textContent = mmss(resta);
+}
+function iniciarTimer(seg) {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.resume) ac.resume(); } catch (e) { /* ok */ }
+  clearInterval(T.id);
+  T.end = Date.now() + seg * 1000;
+  $('#timer').hidden = false;
+  tick();
+  T.id = setInterval(tick, 250);
+}
+$('#t-mais').addEventListener('click', () => { if (T.id) { T.end += 15000; tick(); } });
+$('#t-pular').addEventListener('click', pararTimer);
+
+/* ---------- toast e tela ligada ---------- */
+let toastId = null;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastId); toastId = setTimeout(() => t.classList.remove('show'), 2600);
+}
+async function manterTela() {
+  try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && S.aba === 'treino') await navigator.wakeLock.request('screen'); }
+  catch (e) { /* sem wake lock */ }
+}
+document.addEventListener('visibilitychange', manterTela);
+
+/* ---------- telas ---------- */
+function render() {
+  const app = $('#app');
+  app.replaceChildren();
+  const d = new Date();
+  $('#data').textContent = `${DIAS[d.getDay()]}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}`;
+  document.querySelectorAll('#nav button').forEach(b => {
+    const on = b.dataset.aba === S.aba;
+    b.classList.toggle('on', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  if (S.plano !== planoPadrao && S.plano.versao < planoPadrao.versao) app.append(h('div', { class: 'aviso', text: `Você está usando um plano salvo mais antigo (v${S.plano.versao}). Em Dados, "Restaurar plano padrão" passa para a v${planoPadrao.versao}; o histórico é mantido.` }));
+  if (!storageOk) app.append(h('div', { class: 'aviso', text: 'Este navegador não está guardando dados. Use "Exportar" na aba Dados para não perder o histórico.' }));
+  if (S.aba === 'treino') { renderTreino(app); manterTela(); }
+  else if (S.aba === 'historico') renderHist(app);
+  else renderDados(app);
+}
+
+function renderTreino(root) {
+  const t = S.plano.treinos.find(x => x.id === S.treino) || S.plano.treinos[0];
+  S.treino = t.id;
+  root.append(h('div', { class: 'seg', role: 'group', 'aria-label': 'Escolher treino' },
+    S.plano.treinos.map(x => h('button', {
+      type: 'button', class: 'seg-b' + (x.id === t.id ? ' on' : ''), 'aria-pressed': String(x.id === t.id),
+      onclick: () => { S.treino = x.id; render(); }
+    }, x.id))));
+  root.append(h('h2', { text: t.nome }));
+  if (t.diaSemana != null) root.append(h('p', { class: 'mut small', text: `Planejado para ${DIAS[t.diaSemana]}.` }));
+  root.append(h('div', { class: 'bar' },
+    h('label', { for: 'modo' }, 'Modo'),
+    h('select', {
+      id: 'modo', onchange: e => { S.rasc.modo = e.target.value; salvarRasc(); render(); }
+    }, Object.entries(MODOS).map(([v, n]) => h('option', { value: v, selected: S.rasc.modo === v }, n)))));
+  if (S.rasc.modo === 'retorno') root.append(h('p', { class: 'mut small', text: 'Retorno após pausa: 2 séries por exercício (panturrilhas 3), com 3 repetições em reserva.' }));
+  if (S.rasc.modo === 'readap') {
+    const w = semanaReadap();
+    const ini = S.rasc.readapInicio;
+    const txt = w <= 2 ? `Readaptação · semana ${w} de 4: 2 séries por exercício (panturrilhas 3), 3 repetições em reserva e cargas leves.`
+      : w <= 4 ? `Readaptação · semana ${w} de 4: 3 séries nos principais e nas panturrilhas, 2 nos demais, com 2 repetições em reserva.`
+      : `Readaptação concluída (semana ${w}). Mude o modo para Normal para usar o plano completo.`;
+    root.append(h('p', { class: 'mut small', text: txt + (ini ? '' : ' A contagem das semanas começa no primeiro treino marcado.') }));
+    root.append(h('div', { class: 'bar' },
+      h('label', { for: 'rini' }, 'Início da readaptação'),
+      h('input', {
+        id: 'rini', type: 'date', class: 'in', style: 'max-width:190px', value: ini || '',
+        onchange: e => { if (e.target.value) { S.rasc.readapInicio = e.target.value; salvarRasc(); render(); } }
+      })));
+  }
+  if (S.rasc.modo === 'deload') root.append(h('p', { class: 'mut small', text: 'Deload: metade das séries, com as mesmas cargas.' }));
+
+  const ex = t.exercicios;
+  let i = 0;
+  while (i < ex.length) {
+    if (ex[i].biset) {
+      const id = ex[i].biset, g = [];
+      while (i < ex.length && ex[i].biset === id) { g.push(ex[i]); i++; }
+      root.append(h('section', { class: 'grupo' }, h('div', { class: 'grupo-t', text: 'Bi-set · faça em sequência' }), g.map(card)));
+    } else { root.append(card(ex[i])); i++; }
+  }
+
+  root.append(h('div', { class: 'actions' },
+    h('button', { type: 'button', class: 'btn primary block', onclick: () => finalizar(t) }, 'Finalizar treino'),
+    h('button', {
+      type: 'button', class: 'btn block', onclick: () => {
+        if (!confirm('Limpar tudo o que foi preenchido neste treino?')) return;
+        for (const e of t.exercicios) delete S.rasc.ex[e.id];
+        salvarRasc(); render();
+      }
+    }, 'Limpar preenchimento')));
+  if (S.plano.semana.length) root.append(h('div', { class: 'card' }, h('h3', { text: 'Semana-modelo' }), h('ul', { class: 'plain small' }, S.plano.semana.map(d => h('li', { text: `${d.dia}: ${d.sessao}` })))));
+  if (S.plano.notas.length) root.append(h('div', { class: 'card' }, h('h3', { text: 'Notas do plano' }), h('ul', { class: 'plain small' }, S.plano.notas.map(n => h('li', { text: n })))));
+}
+
+function card(ex) {
+  const sets = getSets(ex);
+  const sug = sugestao(ex);
+  const un = ex.medida === 'segundos' ? 'seg' : ex.medida === 'metros' ? 'm' : 'reps';
+  const sufixo = ex.medida === 'segundos' ? ' s' : ex.medida === 'metros' ? ' m' : '';
+  const alvo = `${ex.reps}${sufixo}${ex.porLado ? ' por lado' : ''}`;
+  const cls = ex.semCarga ? ' nokg' : '';
+  const rows = sets.map((s, k) => {
+    const kg = ex.semCarga ? null : h('input', {
+      class: 'in', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0',
+      'aria-label': `Carga em kg, série ${k + 1}, ${ex.nome}`, value: s.c,
+      oninput: e => { s.c = e.target.value; salvarRasc(); }
+    });
+    const rp = h('input', {
+      class: 'in', type: 'text', inputmode: 'numeric', autocomplete: 'off', placeholder: String(ex.repsMax),
+      'aria-label': `${un === 'reps' ? 'Repetições' : un === 'seg' ? 'Segundos' : 'Metros'}, série ${k + 1}, ${ex.nome}`, value: s.r,
+      oninput: e => { s.r = e.target.value; salvarRasc(); }
+    });
+    const ck = h('button', {
+      type: 'button', class: 'ck' + (s.f ? ' on' : ''), 'aria-pressed': String(!!s.f),
+      'aria-label': `Série ${k + 1} de ${ex.nome} feita`,
+      onclick: () => {
+        if (!s.f && num(s.r) == null) { rp.focus(); toast(un === 'reps' ? 'Informe as repetições antes de marcar.' : 'Informe o valor antes de marcar.'); return; }
+        s.f = !s.f;
+        if (s.f && S.rasc.modo === 'readap' && !S.rasc.readapInicio) S.rasc.readapInicio = isoHoje();
+        ck.classList.toggle('on', s.f); ck.setAttribute('aria-pressed', String(s.f));
+        salvarRasc();
+        if (s.f && ex.descansoSeg > 0) iniciarTimer(ex.descansoSeg);
+      }
+    }, '✓');
+    return h('div', { class: 'row' + cls }, h('span', { class: 'n', text: String(k + 1) }), kg, rp, ck);
+  });
+  return h('article', { class: 'card' },
+    h('h3', { text: ex.nome }),
+    h('p', { class: 'meta', text: `${nSeries(ex)} × ${alvo}${rirDe(ex) ? ' · RIR ' + rirDe(ex) : ''} · descanso: ${ex.descanso || '–'}` }),
+    ex.obs ? h('p', { class: 'obs', text: ex.obs }) : null,
+    (S.rasc.modo === 'readap' && semanaReadap() <= 3 && ex.obsReadap) ? h('p', { class: 'obs', text: ex.obsReadap }) : null,
+    h('div', { class: 'sug', text: sug.texto }),
+    h('div', { class: 'row head' + cls }, h('span', { text: 'Série' }), ex.semCarga ? null : h('span', { text: 'kg' }), h('span', { text: un }), h('span', { text: 'Feito' })),
+    rows);
+}
+
+function finalizar(t) {
+  const exercicios = [];
+  let total = 0;
+  for (const ex of t.exercicios) {
+    const arr = (S.rasc.ex[ex.id] || []).slice(0, nSeries(ex));
+    const series = arr.filter(s => s.f).map(s => ({ carga: ex.semCarga ? null : num(s.c), reps: num(s.r), feito: true }));
+    if (series.length) { exercicios.push({ id: ex.id, nome: ex.nome, series }); total += series.length; }
+  }
+  if (!total) { toast('Marque ao menos uma série como feita.'); return; }
+  S.hist.push({ id: String(Date.now()), data: isoHoje(), treino: t.id, modo: S.rasc.modo, exercicios });
+  store.set(K.hist, S.hist);
+  for (const ex of t.exercicios) delete S.rasc.ex[ex.id];
+  salvarRasc();
+  pararTimer();
+  toast(`Treino salvo: ${total} séries.`);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderHist(root) {
+  root.append(h('h2', { text: 'Histórico' }));
+  if (!S.hist.length) root.append(h('p', { class: 'mut', text: 'Nenhum treino salvo ainda. Ao finalizar um treino, ele aparece aqui.' }));
+  [...S.hist].reverse().forEach(s => {
+    const t = S.plano.treinos.find(x => x.id === s.treino);
+    const n = (s.exercicios || []).reduce((a, e) => a + e.series.length, 0);
+    const modo = s.modo && s.modo !== 'normal' ? ` (${(MODOS[s.modo] || s.modo).toLowerCase()})` : '';
+    root.append(h('details', { class: 'card' },
+      h('summary', { text: `${brData(s.data)} · ${t ? t.nome.split(' – ')[0] : 'Treino ' + s.treino} · ${n} séries${modo}` }),
+      h('ul', { class: 'plain' }, (s.exercicios || []).map(e => {
+        const info = findEx(e.id) || { medida: 'reps', semCarga: e.series.every(x => x.carga == null) };
+        return h('li', { text: `${e.nome}: ${resumir(e.series, info)}` });
+      })),
+      h('div', { class: 'actions' }, h('button', {
+        type: 'button', class: 'btn danger sm', onclick: () => {
+          if (!confirm('Excluir este treino do histórico?')) return;
+          S.hist = S.hist.filter(x => x.id !== s.id); store.set(K.hist, S.hist); render();
+        }
+      }, 'Excluir'))));
+  });
+
+  const rec = [];
+  for (const t of S.plano.treinos) for (const ex of t.exercicios) {
+    if (ex.semCarga) continue;
+    let best = null;
+    const ids = idsDe(ex);
+    for (const s of S.hist) {
+      const e = (s.exercicios || []).find(x => ids.includes(x.id));
+      if (!e) continue;
+      for (const st of e.series) if (st.feito && st.carga != null && (st.reps || 0) >= ex.repsMin && (!best || st.carga > best.c)) best = { c: st.carga, data: s.data, reps: st.reps };
+    }
+    if (best) rec.push([ex.nome, best]);
+  }
+  if (rec.length) root.append(h('div', { class: 'card' },
+    h('h3', { text: 'Melhor carga por exercício' }),
+    h('p', { class: 'mut small', text: 'Considera séries com pelo menos o mínimo de repetições do plano.' }),
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Exercício' }), h('th', { text: 'Carga' }), h('th', { text: 'Data' }))),
+      h('tbody', {}, rec.map(([nome, b]) => h('tr', {}, h('td', { text: nome }), h('td', { text: `${fmtKg(b.c)} × ${b.reps}` }), h('td', { text: brData(b.data).slice(0, 5) })))))));
+}
+
+function baixar(nome, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: nome });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+const dadosCompletos = () => ({ app: 'treino-abc', versao: 2, exportadoEm: new Date().toISOString(), plano: S.plano, historico: S.hist });
+
+async function importar(file) {
+  let d;
+  try { d = JSON.parse(await file.text()); } catch (e) { toast('Arquivo inválido: não é um JSON.'); return; }
+  if (d && Array.isArray(d.historico)) {
+    const ok = d.historico.filter(s => s && s.id && s.data && Array.isArray(s.exercicios));
+    const ids = new Set(S.hist.map(s => s.id));
+    const novos = ok.filter(s => !ids.has(String(s.id)));
+    S.hist = [...S.hist, ...novos.map(s => ({ ...s, id: String(s.id) }))].sort((a, b) => a.data === b.data ? (a.id < b.id ? -1 : 1) : (a.data < b.data ? -1 : 1));
+    store.set(K.hist, S.hist);
+    toast(`${novos.length} treino(s) importado(s).`); render(); return;
+  }
+  if (d && Array.isArray(d.treinos)) {
+    if (!planoValido(d)) { toast('Plano inválido: confira id, nome, exercícios e séries.'); return; }
+    if (!confirm('Substituir o plano atual por este? O histórico é mantido.')) return;
+    S.plano = normalizar(d); store.set(K.plano, d);
+    S.rasc.ex = {}; salvarRasc();
+    S.treino = treinoSugerido(); toast('Plano importado.'); render(); return;
+  }
+  toast('Arquivo não reconhecido. Use um backup ou um treinos.json.');
+}
+
+function renderDados(root) {
+  root.append(h('h2', { text: 'Dados' }));
+  root.append(h('p', { class: 'mut', text: `Plano em uso: ${S.plano.nome} (v${S.plano.versao}).` }));
+  root.append(h('p', { class: 'mut', text: `${S.hist.length} treino(s) salvo(s) neste navegador. Exporte um backup de vez em quando.` }));
+  const inp = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: e => { const f = e.target.files[0]; if (f) importar(f); e.target.value = ''; } });
+  root.append(
+    h('button', { type: 'button', class: 'btn primary block', onclick: () => baixar(`treino-backup-${isoHoje()}.json`, dadosCompletos()) }, 'Exportar backup (JSON)'),
+    h('button', {
+      type: 'button', class: 'btn block', onclick: async () => {
+        try { await navigator.clipboard.writeText(JSON.stringify(dadosCompletos())); toast('Copiado.'); } catch (e) { toast('Não foi possível copiar. Use a exportação.'); }
+      }
+    }, 'Copiar JSON'),
+    h('button', { type: 'button', class: 'btn block', onclick: () => inp.click() }, 'Importar JSON (backup ou plano)'),
+    inp,
+    h('button', {
+      type: 'button', class: 'btn block', onclick: () => {
+        if (!confirm('Voltar ao plano padrão (v2)? O histórico é mantido.')) return;
+        S.plano = planoPadrao; store.del(K.plano); S.rasc.ex = {}; salvarRasc(); S.treino = treinoSugerido(); toast('Plano padrão restaurado.'); render();
+      }
+    }, 'Restaurar plano padrão'),
+    h('button', {
+      type: 'button', class: 'btn danger block', onclick: () => {
+        if (!confirm('Apagar TODO o histórico e o preenchimento atual? Isso não pode ser desfeito.')) return;
+        S.hist = []; store.set(K.hist, S.hist); S.rasc = { ex: {}, modo: 'readap' }; salvarRasc(); toast('Dados apagados.'); render();
+      }
+    }, 'Apagar histórico'));
+  root.append(h('div', { class: 'card' }, h('h3', { text: 'Como funciona' }), h('ul', { class: 'plain small' },
+    h('li', { text: 'Marque cada série como feita; o cronômetro de descanso começa sozinho.' }),
+    h('li', { text: 'Quando você bate o topo das repetições em todas as séries, o app sugere subir a carga.' }),
+    h('li', { text: 'Readaptação: nas 4 primeiras semanas o app reduz séries e repetições em reserva sozinho. A contagem começa no primeiro treino marcado e a data pode ser ajustada na tela do treino.' }),
+    h('li', { text: 'Os dados ficam só neste navegador. Para trocar de aparelho, exporte e importe o JSON.' }))));
+}
+
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => { S.aba = b.dataset.aba; render(); window.scrollTo(0, 0); }));
+render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>
